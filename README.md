@@ -12,6 +12,14 @@ It is all Java, in one process. The satellite sends a picture every ten minutes;
 
 ## Run it
 
+With [JBang](https://www.jbang.dev), without cloning anything:
+
+```bash
+jbang strike@mikepapadim/next-strike
+```
+
+Or from a clone, which builds the demo and starts faster from the second time on:
+
 ```bash
 git clone https://github.com/mikepapadim/next-strike && cd next-strike
 ./run.sh
@@ -19,9 +27,9 @@ git clone https://github.com/mikepapadim/next-strike && cd next-strike
 
 Then open http://localhost:8100. Drag to turn the Earth, scroll to come closer, space to pause.
 
-You need JDK 25, Linux x86-64, an NVIDIA GPU and its driver, and the CUDA toolkit 12.6 or newer. TornadoVM comes from Maven Central; there is no SDK to install. The Metal driver for Apple silicon is included, but nobody has tried it on a Mac yet. The recording is part of the repository, so the page needs no internet.
+You need Linux x86-64, an NVIDIA GPU and its driver, and the CUDA toolkit 12.6 or newer. JBang fetches the JDK; `./run.sh` needs JDK 25. TornadoVM comes from Maven Central; there is no SDK to install. The Metal driver for Apple silicon is included, but nobody has tried it on a Mac yet. The recording is part of the repository, so the page needs no internet.
 
-The first run builds the demo and records a [Leyden AOT cache](https://openjdk.org/jeps/514); later runs start from it. `./run.sh --plain` starts without the cache.
+The first `./run.sh` records a [Leyden AOT cache](https://openjdk.org/jeps/514); later runs start from it. `./run.sh --plain` starts without the cache.
 
 ## What is real, and what is not
 

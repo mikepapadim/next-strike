@@ -1,0 +1,10 @@
+{
+  "catalogs": {},
+  "aliases": {
+    "strike": {
+      "script-ref": "NextStrike.java",
+      "description": "A recorded thunderstorm over Athens as seen from space. Java on the GPU: Quarkus, TornadoVM"
+    }
+  },
+  "templates": {}
+}
