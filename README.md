@@ -8,7 +8,7 @@ A thunderstorm over Athens, as Europe's weather satellite saw it from 36,000 km:
 
 It is all Java, in one process. The satellite sends a picture every ten minutes; a [TornadoVM](https://github.com/beehive-lab/TornadoVM) kernel finds out on the GPU where the clouds went in between, and the page moves them that way. A [Quarkus](https://quarkus.io) server puts it on the page.
 
-**Work in progress.** The goal is a forecast: a neural network, made and trained with [jitNN](https://github.com/beestream-ai/jitNN), that says where lightning will strike in the next hour. It is still in training, so neither the page nor the film shows a forecast.
+**Work in progress.** The goal is a forecast: a neural network, made and trained with [jitNN](https://github.com/beestream-ai/jitNN), that says where lightning will strike in the next hour. It is trained and beats simple forecasts [over the Americas](#the-forecast-so-far). It has not been tested over Athens yet, so neither the page nor the film shows a forecast.
 
 ## Run it
 
@@ -56,19 +56,19 @@ It has to beat four simple forecasts on weeks that it has never seen:
 3. Lightning strikes where the clouds are coldest.
 4. The second and the third together.
 
-A first, small training run beats them. It learned from 43 scenes, and this is how it did on 14 scenes from weeks that it had not seen:
+It beats them. It learned from 190 scenes, and this is how it did on 63 scenes from 47 days that it had not seen:
 
 | | Skill, all lightning | Precision, all lightning | Precision, new lightning |
 |---|---|---|---|
-| Strikes again there | 0.368 | 0.512 | 0.036 |
-| Moves with the clouds | 0.365 | 0.506 | 0.046 |
-| Strikes where it is cold | 0.072 | 0.125 | 0.007 |
-| Moves, and it is cold | 0.368 | 0.527 | 0.051 |
-| **The network** | **0.497** | **0.693** | **0.161** |
+| Strikes again there | 0.368 | 0.515 | 0.038 |
+| Moves with the clouds | 0.360 | 0.502 | 0.045 |
+| Strikes where it is cold | 0.073 | 0.129 | 0.007 |
+| Moves, and it is cold | 0.355 | 0.514 | 0.050 |
+| **The network** | **0.507** | **0.696** | **0.198** |
 
-Higher is better, and 1 is perfect. Skill is the Brier skill score against always saying the average; precision is the mean over all limits. A forecast counts as right if lightning strikes within about 12 km in the next hour. New lightning is lightning in places with none within about 28 km in the last hour. Of five settings for the simple forecasts, the table has the one that is best for them.
+Higher is better, and 1 is perfect. Skill is the Brier skill score against always saying the average; precision is the mean over all limits. A forecast counts as right if lightning strikes within about 12 km in the next hour. New lightning is lightning in places with none within about 28 km in the last hour; it is rare, 0.3% of all places, and hard for everybody. The simple forecasts have the setting that is best for them.
 
-The network was better in each of the 14 scenes. That is still few, some of them are from the same day, and all are from the Americas. A longer training run with more scenes comes next, and then the test over Athens.
+Scene by scene, against the fourth simple forecast, the network has the better skill in 62 of 63, and the better precision for new lightning in all of them. In the one that it loses, the satellite's file had only 3% of the picture. Some scenes are from the same day, and all are from the Americas. A test over Athens comes next.
 
 The code sets every fifth week aside for this test, before any training. [`Network`](src/main/java/demo/strike/Network.java) is the network, [`Rivals`](src/main/java/demo/strike/Rivals.java) are the simple forecasts, and [`Score`](src/main/java/demo/strike/Score.java) compares them.
 
