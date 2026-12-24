@@ -48,7 +48,21 @@ It has to beat four simple forecasts on weeks that it has never seen:
 3. Lightning strikes where the clouds are coldest.
 4. The second and the third together.
 
-If it does not, this page will say so. The code sets every fifth week aside for this test, before any training. [`Network`](src/main/java/demo/strike/Network.java) is the network, [`Rivals`](src/main/java/demo/strike/Rivals.java) are the simple forecasts, and [`Score`](src/main/java/demo/strike/Score.java) compares them.
+A first, small training run beats them. It learned from 43 scenes, and this is how it did on 14 scenes from weeks that it had not seen:
+
+| | Skill, all lightning | Precision, all lightning | Precision, new lightning |
+|---|---|---|---|
+| Strikes again there | 0.368 | 0.512 | 0.036 |
+| Moves with the clouds | 0.365 | 0.506 | 0.046 |
+| Strikes where it is cold | 0.072 | 0.125 | 0.007 |
+| Moves, and it is cold | 0.368 | 0.527 | 0.051 |
+| **The network** | **0.497** | **0.693** | **0.161** |
+
+Higher is better, and 1 is perfect. Skill is the Brier skill score against always saying the average; precision is the mean over all limits. A forecast counts as right if lightning strikes within about 12 km in the next hour. New lightning is lightning in places with none within about 28 km in the last hour. Of five settings for the simple forecasts, the table has the one that is best for them.
+
+The network was better in each of the 14 scenes. That is still few, some of them are from the same day, and all are from the Americas. A longer training run with more scenes comes next, and then the test over Athens.
+
+The code sets every fifth week aside for this test, before any training. [`Network`](src/main/java/demo/strike/Network.java) is the network, [`Rivals`](src/main/java/demo/strike/Rivals.java) are the simple forecasts, and [`Score`](src/main/java/demo/strike/Score.java) compares them.
 
 ## Data and license
 

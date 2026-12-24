@@ -84,7 +84,7 @@ final class Score {
      * The network's chances are corrected on the days for tuning, and all limits for yes and no are chosen there.
      */
     static void run(Path folder, Path weights) throws Exception {
-        var rivals = new Rivals(View.REACH);
+        var rivals = new Rivals(1.5f); // of 0.5, 1, 1.5, 2.5 and 4 squares, this is the best for them
         var names = new ArrayList<>(Rivals.NAMES);
         try (var winds = new Winds(); var forecast = weights == null ? null : new Forecast(weights)) {
             for (int use : new int[] {Archive.LEARN, Archive.TUNE}) {
