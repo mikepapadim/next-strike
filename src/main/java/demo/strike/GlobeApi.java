@@ -58,6 +58,13 @@ public class GlobeApi {
         return globe.ways() == null ? Response.status(503).build() : Response.ok(globe.ways()).build();
     }
 
+    @GET
+    @Path("/forecasts")
+    @Produces(MediaType.APPLICATION_OCTET_STREAM)
+    public Response forecasts() {
+        return globe.forecasts() == null ? Response.status(503).build() : Response.ok(globe.forecasts()).build();
+    }
+
     /** A picture of the clouds, or the sparks: three numbers of 16 bits each, which are the second, and 400 times the degrees north and east. */
     @GET
     @Path("/replay/{name}")
@@ -73,10 +80,15 @@ public class GlobeApi {
     @GET
     @Path("/code")
     public Map<String, String> code() throws IOException {
-        try (var in = GlobeApi.class.getResourceAsStream("/code/Winds.java")) {
+        return Map.of("winds", source("Winds", "winds"), "network", source("Network", "network"), "forecast", source("Forecast", "forecast"));
+    }
+
+    /** The part of a source file between two marks. */
+    private static String source(String file, String part) throws IOException {
+        try (var in = GlobeApi.class.getResourceAsStream("/code/" + file + ".java")) {
             String source = new String(in.readAllBytes(), StandardCharsets.UTF_8);
-            source = source.substring(source.indexOf('\n', source.indexOf("// tag::winds")) + 1, source.indexOf("// end::winds"));
-            return Map.of("winds", source.stripTrailing().stripIndent());
+            source = source.substring(source.indexOf('\n', source.indexOf("// tag::" + part)) + 1, source.indexOf("// end::" + part));
+            return source.stripTrailing().stripIndent();
         }
     }
 }

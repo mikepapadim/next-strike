@@ -18,6 +18,8 @@ float heat(vec2 place) {
   vec2 g = at(place, greece); float inside = smoothstep(0., .09, min(min(g.x, g.y), min(1. - g.x, 1. - g.y)));
   float far = inside < 1. ? carried(wholeClouds, wholeWinds, at(place, whole)) : 0.; return inside > 0. ? mix(far, carried(greeceClouds, greeceWinds, g), inside) : far;
 }
+uniform sampler2DArray chances; uniform float quarter, lastChance, forecast;
+float chance(vec2 place) { vec2 g = at(place, greece); float inside = smoothstep(0., .06, min(min(g.x, g.y), min(1. - g.x, 1. - g.y))), i = min(floor(quarter), lastChance); if (inside <= 0.) return 0.; return inside * mix(texture(chances, vec3(g, max(i - 1., 0.))).r, texture(chances, vec3(g, i)).r, smoothstep(0., .25, quarter - i)); } // the newest forecast, never one from later
 uniform float tall; float height(float h) { return tall * smoothstep(0., 1., (150. - h) / 140.); }`;
 const program = (vertex, fragment) => { const p = gl.createProgram(); for (const [kind, code] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) { const s = gl.createShader(kind); gl.shaderSource(s, code); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); gl.attachShader(p, s); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); const names = new Map(); return {p, u: n => { if (!names.has(n)) names.set(n, gl.getUniformLocation(p, n)); return names.get(n); }}; };
 
@@ -31,6 +33,8 @@ void main() {
   float light = clamp(.72 + (a + b) * .018, .16, 1.6), cloud = smoothstep(182., 40., h), top = smoothstep(80., 8., h);
   vec3 ground = mix(vec3(.022, .055, .115), vec3(.045, .105, .165), smoothstep(196., 246., h));
   vec3 c = mix(ground, mix(vec3(.17, .24, .37), vec3(.74, .81, 1.), top), pow(cloud, 1.3)) * light;
+  float p = chance(where) * forecast, wide = max(fwidth(p), 1e-4), edge = 1. - smoothstep(.6, 1.9, abs(p - .5) / wide);
+  c = mix(c, c * vec3(.75, .4, 1.1) + vec3(.34, .05, .5), .8 * smoothstep(.08, .95, p)) + vec3(.8, .42, 1.) * edge * smoothstep(.0, .02, p);
   c += vec3(.1, .25, .6) * pow(1. - max(dot(normalize(eye - up), up), 0.), 3.) * .6;
   float fade = smoothstep(.24, .4, up.x) * smoothstep(64.5, 57., abs(where.y)); color = vec4(mix(vec3(.012, .022, .048), c, fade), 1.);
 }`);
@@ -63,7 +67,7 @@ const buffer = (target, data) => { const b = gl.createBuffer(); gl.bindBuffer(ta
 const shape = (data, parts) => { const v = gl.createVertexArray(), all = parts.reduce((a, b) => a + b); gl.bindVertexArray(v); buffer(gl.ARRAY_BUFFER, data); let from = 0; parts.forEach((n, i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 4 * all, 4 * from); from += n; }); return v; };
 const layers = (unit, format, side, count, levels, small, large) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D_ARRAY, t); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, levels, format, side, side, count); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, small], [gl.TEXTURE_MAG_FILTER, large], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D_ARRAY, k, v); };
 
-let meshes, coast, corners, strikes, sparks = 0;
+let athens, forecasting = 1, meshes, coast, corners, strikes, sparks = 0;
 function makeMesh([west, south, size], n) {
   const m = n + 1, spots = new Float32Array(m * m * 5), index = new Uint32Array(n * n * 6); let k = 0;
   for (let i = 0; i < m * m; i++) { const lon = west + size * (i % m) / n, lat = south + size * (1 - Math.floor(i / m) / n); spots.set([...ball(lat * R, lon * R), lon, lat], 5 * i); }
@@ -102,7 +106,7 @@ function draw(now) {
   const dots = Math.min(2, devicePixelRatio), w = Math.round(innerWidth * dots), h = Math.round(innerHeight * dots); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
   const v = look(); gl.viewport(0, 0, w, h); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.useProgram(back.p); gl.bindVertexArray(corners); gl.uniform3fv(back.u('eye'), v.eye); gl.uniform3fv(back.u('right'), v.right); gl.uniform3fv(back.u('up'), v.over); gl.uniform3fv(back.u('ahead'), v.ahead); gl.uniform2fv(back.u('lens'), v.lens); gl.drawArrays(gl.TRIANGLES, 0, 3);
-  const use = p => { gl.useProgram(p.p); gl.uniformMatrix4fv(p.u('view'), false, v.m); ['wholeClouds', 'wholeWinds', 'greeceClouds', 'greeceWinds'].forEach((n, i) => gl.uniform1i(p.u(n), i)); gl.uniform1f(p.u('when'), time / 600); gl.uniform1f(p.u('last'), PICTURES - 1); gl.uniform1f(p.u('tall'), .003 + .009 * clamp((eyeAt.far - .1) / 1.2, 0, 1)); gl.uniform3fv(p.u('eye'), v.eye); };
+  const use = p => { gl.useProgram(p.p); gl.uniformMatrix4fv(p.u('view'), false, v.m); ['wholeClouds', 'wholeWinds', 'greeceClouds', 'greeceWinds', 'chances'].forEach((n, i) => gl.uniform1i(p.u(n), i)); gl.uniform1f(p.u('when'), time / 600); gl.uniform1f(p.u('last'), PICTURES - 1); gl.uniform1f(p.u('quarter'), time / 900); gl.uniform1f(p.u('lastChance'), athens.length - 1); gl.uniform1f(p.u('forecast'), forecasting); gl.uniform1f(p.u('tall'), .003 + .009 * clamp((eyeAt.far - .1) / 1.2, 0, 1)); gl.uniform3fv(p.u('eye'), v.eye); };
   gl.enable(gl.DEPTH_TEST); use(earth); meshes.forEach((m, i) => { gl.uniform1i(earth.u('patch_'), i); gl.bindVertexArray(m.shape); gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_INT, 0); });
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.disable(gl.DEPTH_TEST); use(line); gl.bindVertexArray(coast.shape); gl.drawArrays(gl.LINES, 0, coast.count);
   gl.enable(gl.DEPTH_TEST); use(flash); gl.bindVertexArray(strikes); gl.uniform1f(flash.u('now'), time); gl.uniform1f(flash.u('scale'), h / 2 / Math.tan(20 * R));
@@ -117,28 +121,30 @@ function hud(v) {
   $('athens').style.opacity = front && w > 0 ? 1 : 0; $('athens').style.transform = `translate(${((q(0) / w + 1) / 2 * innerWidth).toFixed(1)}px, ${((1 - q(1) / w) / 2 * innerHeight).toFixed(1)}px)`;
   if (performance.now() - shown < 90) return; shown = performance.now();
   const now = new Date(BEGIN + time * 1000), clock = hour.format(now); $('when').textContent = `Recording, ${day.format(now)}, ${clock} in Athens`; $('clock').textContent = clock; $('track').value = time;
-  const slot = Math.min(lit.length - 1, time / 300 | 0), most = Math.max(...lit, 1), wide = 600 / lit.length; $('count').textContent = lit[slot].toLocaleString('en');
-  chart.clearRect(0, 0, 600, 112); lit.forEach((n, i) => { chart.fillStyle = i <= slot ? '#ffd76a' : '#39415f'; chart.fillRect(i * wide, 112 - 108 * n / most - 2, wide - 2, 108 * n / most + 2); });
+  const slot = Math.min(lit.length - 1, time / 300 | 0), most = Math.max(...lit, 1), wide = 600 / lit.length, chance = athens[Math.min(athens.length - 1, time / 900 | 0)]; $('count').textContent = `${Math.round(100 * chance)}%`;
+  chart.clearRect(0, 0, 600, 150); lit.forEach((n, i) => { chart.fillStyle = i <= slot ? '#ffd76a' : '#2c3350'; chart.fillRect(i * wide, 148 - 66 * n / most, wide - 2, 66 * n / most + 2); });
+  chart.beginPath(); athens.forEach((p, i) => { if (900 * i <= time) { if (i) chart.lineTo(i * 3 * wide, 144 - 136 * athens[i - 1]); chart.lineTo(i * 3 * wide, 144 - 136 * p); } }); const x = time / 300 * wide, y = 144 - 136 * chance; chart.lineTo(x, y); chart.strokeStyle = '#cf8bff'; chart.lineWidth = 6; chart.lineJoin = 'round'; chart.stroke(); chart.beginPath(); chart.arc(clamp(x, 8, 592), y, 8, 0, 7); chart.fillStyle = '#f0dcff'; chart.fill();
 }
 const mark = () => { $('tour').classList.toggle('on', touring); $('whole').classList.toggle('on', !touring && !!flight && !spin); $('near').classList.toggle('on', !touring && spin); };
 const toggle = () => { playing = !playing; $('play').textContent = playing ? '❚❚' : '▶'; };
-$('play').onclick = toggle; $('track').oninput = () => time = Math.min(SECONDS - 1, +$('track').value); $('tour').onclick = () => { touring = true; tourStart = performance.now(); mark(); }; $('whole').onclick = () => fly({...WHOLE}, false); $('near').onclick = () => fly({...OVER}, true);
+$('play').onclick = toggle; $('track').oninput = () => time = Math.min(SECONDS - 1, +$('track').value); $('tour').onclick = () => { touring = true; tourStart = performance.now(); mark(); }; $('whole').onclick = () => fly({...WHOLE}, false); $('forecast').onclick = () => { forecasting = 1 - forecasting; $('forecast').classList.toggle('on', !!forecasting); }; $('near').onclick = () => fly({...OVER}, true);
 addEventListener('keydown', e => { if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); toggle(); } });
 let grabbed = null; canvas.onpointerdown = e => { grabbed = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); touring = false; flight = null; spin = false; mark(); }; canvas.onpointerup = canvas.onpointercancel = () => grabbed = null;
 canvas.onpointermove = e => { if (!grabbed) return; const k = 40 * eyeAt.far / innerHeight, dx = (e.clientX - grabbed[0]) * k, dy = (e.clientY - grabbed[1]) * k, a = eyeAt.turn * R; grabbed = [e.clientX, e.clientY]; eyeAt.lon = clamp(eyeAt.lon - (dx * Math.cos(a) - dy * Math.sin(a)) / Math.max(.3, Math.cos(eyeAt.lat * R)), -60, 60); eyeAt.lat = clamp(eyeAt.lat + dy * Math.cos(a) + dx * Math.sin(a), -60, 60); };
 canvas.addEventListener('wheel', e => { e.preventDefault(); touring = false; flight = null; spin = false; mark(); eyeAt.far = clamp(eyeAt.far * Math.exp(e.deltaY * .001), .06, 4); eyeAt.tilt = 52 * smooth(clamp((1.4 - eyeAt.far) / 1, 0, 1)); }, {passive: false});
-$('show-code').onclick = async () => { $('code').querySelector('pre').textContent = (await get('api/code', 'json')).winds; $('code').showModal(); }; $('close').onclick = () => $('code').close();
+$('show-code').onclick = async () => { $('code').querySelector('pre').textContent = Object.values(await get('api/code', 'json').then(c => [c.network, c.forecast, c.winds])).join('\n\n'); $('code').showModal(); }; $('close').onclick = () => $('code').close();
 
 async function start() {
   let status; while (!(status = await get('api/status', 'json')).ready) { if (status.problem) throw new Error(status.problem); await new Promise(r => setTimeout(r, 150)); }
-  const about = await get('api/replay/about.json', 'json'); PICTURES = about.pictures; SECONDS = (PICTURES - 1) * 600; BEGIN = Date.parse(about.begin); lit = about.lit; $('track').max = SECONDS;
+  const about = await get('api/replay/about.json', 'json'); PICTURES = about.pictures; SECONDS = (PICTURES - 1) * 600; BEGIN = Date.parse(about.begin); lit = about.lit; athens = status.athens; $('track').max = SECONDS;
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); const winds = new Float32Array(await get('api/winds', 'arrayBuffer')), half = winds.length / 2; let done = 0;
   for (const i of [0, 1]) { layers(2 * i, gl.R8, SIDE, PICTURES, 9, gl.LINEAR_MIPMAP_LINEAR, gl.LINEAR); layers(2 * i + 1, gl.RG16F, BLOCKS, PICTURES - 1, 1, gl.LINEAR, gl.LINEAR); gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, 0, BLOCKS, BLOCKS, PICTURES - 1, gl.RG, gl.FLOAT, winds.subarray(i * half, (i + 1) * half)); }
   await Promise.all(['whole', 'greece'].flatMap((name, unit) => Array.from({length: PICTURES}, async (_, i) => { const image = await createImageBitmap(await get(`api/replay/${name}-${String(i).padStart(2, '0')}.jpg`, 'blob'), {colorSpaceConversion: 'none'}); gl.activeTexture(gl.TEXTURE0 + 2 * unit); gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, SIDE, SIDE, 1, gl.RED, gl.UNSIGNED_BYTE, image); image.close(); $('when').textContent = `Reading the clouds, ${++done} of ${2 * PICTURES}`; })));
   for (const unit of [0, 2]) { gl.activeTexture(gl.TEXTURE0 + unit); gl.generateMipmap(gl.TEXTURE_2D_ARRAY); }
+  { const maps = new Uint8Array(await get('api/forecasts', 'arrayBuffer')), n = athens.length, side = Math.sqrt(maps.length / n); layers(4, gl.R8, side, n, 1, gl.LINEAR, gl.LINEAR); gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, 0, side, side, n, gl.RED, gl.UNSIGNED_BYTE, maps); }
   meshes = [makeMesh(WHOLE_BOX, 640), makeMesh(GREECE, 680)]; makeSparks(await get('api/replay/sparks.bin', 'arrayBuffer')); corners = gl.createVertexArray();
   const spots = []; for (const l of await get('coast.json', 'json')) for (let i = 0; i + 3 < l.length; i += 2) spots.push(...ball(l[i + 1] * R, l[i] * R), ...ball(l[i + 3] * R, l[i + 2] * R)); coast = {shape: shape(new Float32Array(spots), [3]), count: spots.length / 3};
-  const s = await get('api/server', 'json'); $('facts').textContent = `TornadoVM on the GPU: where the clouds go between two pictures, ${status.gpuMillis.toFixed(1)} ms. Quarkus ${s.version} on Java ${s.java}, started in ${s.startMillis} ms${s.aotCache ? ' with a Leyden AOT cache' : ''}.`;
+  const s = await get('api/server', 'json'); $('facts').textContent = `On the GPU: a forecast for all of Greece and around, ${status.networkMillis.toFixed(0)} ms in jitNN. Where the clouds go, ${status.gpuMillis.toFixed(1)} ms in TornadoVM. Quarkus ${s.version} on Java ${s.java}, started in ${s.startMillis} ms${s.aotCache ? ' with a Leyden AOT cache' : ''}.`;
   tourStart = performance.now(); ready = true; document.body.dataset.ready = 1;
 }
 requestAnimationFrame(draw); start().catch(e => { console.error(e); $('when').textContent = 'This did not work: ' + e.message; });

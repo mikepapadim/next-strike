@@ -41,9 +41,14 @@ final class Rivals {
     }
 
     void learn(short[][] bins, boolean[] struck) {
+        learn(bins, struck, Sky.SEEN);
+    }
+
+    /** @param where only these squares teach */
+    void learn(short[][] bins, boolean[] struck, boolean[] where) {
         for (int rival = 0; rival < bins.length; rival++) {
             for (int i = 0; i < Sky.DOTS; i++) {
-                if (Sky.SEEN[i]) {
+                if (where[i]) {
                     all[rival][bins[rival][i]]++;
                     strikes[rival][bins[rival][i]] += struck[i] ? 1 : 0;
                 }

@@ -25,6 +25,9 @@ final class Meteosat {
     static final String CLOUDS = "mtg_fd:ir105_hrfi"; // heat, at 10.5 micrometres; what is cold is bright
     static final String LIGHTNING = "mtg_fd:li_afa"; // the area that flashes lit
 
+    static final String HEAT = "msg_fes:ir108"; // from an older Meteosat, at 10.8 micrometres; its greys always mean the same temperature
+    static final String DAMP = "msg_fes:wv062"; // the damp in the middle of the air
+
     /** A piece of the Earth, in degrees. All pictures have {@link Winds#SIDE} squares in a row. */
     record Box(double south, double west, double degrees) {
     }
@@ -39,8 +42,11 @@ final class Meteosat {
     }
 
     static BufferedImage picture(String what, Box box, LocalDateTime time) throws IOException, InterruptedException {
-        var address = String.format(Locale.ROOT, "%s&layers=%s&format=image/png&width=%d&height=%d&bbox=%f,%f,%f,%f&time=%s", HOME, what, Winds.SIDE, Winds.SIDE, box.south, box.west,
-                box.south + box.degrees, box.west + box.degrees, time.format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:00'Z'")));
+        return picture(what, box.south, box.west, box.south + box.degrees, box.west + box.degrees, Winds.SIDE, Winds.SIDE, time);
+    }
+
+    static BufferedImage picture(String what, double south, double west, double north, double east, int width, int height, LocalDateTime time) throws IOException, InterruptedException {
+        var address = String.format(Locale.ROOT, "%s&layers=%s&format=image/png&width=%d&height=%d&bbox=%f,%f,%f,%f&time=%s", HOME, what, width, height, south, west, north, east, time.format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:00'Z'")));
         var request = HttpRequest.newBuilder(URI.create(address)).build();
         for (int attempt = 0;; attempt++) {
             var answer = HTTP.sendAsync(request, BodyHandlers.ofByteArray());

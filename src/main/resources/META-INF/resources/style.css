@@ -5,9 +5,10 @@ html, body { height: 100%; overflow: hidden; background: #020308; color: var(--i
 header { position: fixed; left: 32px; top: 26px; pointer-events: none; text-shadow: 0 1px 14px #000, 0 0 3px #000; }
 h1 { font-size: 21px; letter-spacing: -.01em; }
 #when { color: var(--soft); font-variant-numeric: tabular-nums; }
-#count { font-size: clamp(56px, 7vw, 112px); line-height: 1; font-weight: 750; letter-spacing: -.04em; font-variant-numeric: tabular-nums; margin-top: 26px; color: var(--gold); min-height: 1em; }
+#count { font-size: clamp(56px, 7vw, 112px); line-height: 1; font-weight: 750; letter-spacing: -.04em; font-variant-numeric: tabular-nums; margin-top: 26px; color: #dcaaff; min-height: 1em; }
 #unit { margin: 4px 0 18px; max-width: 290px; }
-#chart { width: 300px; height: 56px; display: block; }
+#chart { width: 300px; height: 75px; display: block; }
+#key, #legend { font-size: 13px; color: var(--soft); max-width: 300px; margin-top: 8px; } #key i, #legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; } #key .said { background: #cf8bff; } #key .came { background: var(--gold); margin-left: 12px; } #legend i { background: #7a35b0; border: 1.5px solid #d9a6ff; }
 button { font: inherit; color: var(--ink); background: rgba(9, 12, 24, .74); border: 1px solid var(--line); border-radius: 8px; padding: 7px 13px; cursor: pointer; }
 button:hover { border-color: #56618a; } button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 button.on { border-color: var(--gold); background: #2c2610; }

@@ -5,6 +5,7 @@ import java.io.BufferedOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
@@ -124,7 +125,11 @@ final class Archive {
     }
 
     static Scene read(Path file) throws IOException {
-        try (var in = new DataInputStream(new BufferedInputStream(new GZIPInputStream(Files.newInputStream(file), 1 << 16), 1 << 16))) {
+        return read(Files.newInputStream(file));
+    }
+
+    static Scene read(InputStream file) throws IOException {
+        try (var in = new DataInputStream(new BufferedInputStream(new GZIPInputStream(file, 1 << 16), 1 << 16))) {
             var now = LocalDateTime.ofEpochSecond(in.readLong(), 0, ZoneOffset.UTC);
             var pictures = new byte[PICTURES][];
             for (int i = 0; i < PICTURES; i++) {

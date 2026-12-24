@@ -119,6 +119,12 @@ final class Satellite {
 
     /** @return the square of a place on the Earth, or -1 if the satellite does not see it */
     static int square(double latitude, double longitude) {
+        double[] spot = spot(latitude, longitude);
+        return spot == null || spot[0] < 0 || spot[1] < 0 || spot[0] >= SIDE || spot[1] >= SIDE ? -1 : (int) spot[1] * SIDE + (int) spot[0];
+    }
+
+    /** @return column and row of a place on the Earth, with fractions, or null if the satellite does not see it */
+    static double[] spot(double latitude, double longitude) {
         double around = Math.toRadians(longitude) - HOME;
         double up = Math.atan(TALL * TALL / (WIDE * WIDE) * Math.tan(Math.toRadians(latitude)));
         double flat = 1 - TALL * TALL / (WIDE * WIDE);
@@ -127,13 +133,11 @@ final class Satellite {
         double sy = -radius * Math.cos(up) * Math.sin(around);
         double sz = radius * Math.sin(up);
         if (HEIGHT * (HEIGHT - sx) < sy * sy + WIDE * WIDE / (TALL * TALL) * sz * sz) {
-            return -1;
+            return null;
         }
         double x = Math.asin(-sy / Math.sqrt(sx * sx + sy * sy + sz * sz));
         double y = Math.atan(sz / sx);
-        int column = (int) ((x + EDGE) / ANGLE);
-        int row = (int) ((EDGE - y) / ANGLE);
-        return column < 0 || row < 0 || column >= SIDE || row >= SIDE ? -1 : row * SIDE + column;
+        return new double[] {(x + EDGE) / ANGLE, (EDGE - y) / ANGLE};
     }
 
     /** @return latitude and longitude of the middle of a square, or null if it is not on the Earth */

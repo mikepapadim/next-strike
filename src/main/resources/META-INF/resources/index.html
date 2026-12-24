@@ -14,8 +14,10 @@
   <h1>Next Strike</h1>
   <p id="when">Fetching the clouds</p>
   <p id="count"></p>
-  <p id="unit">km² of cloud lit by lightning within 100 km of Athens, in five minutes</p>
-  <canvas id="chart" width="600" height="112" aria-hidden="true"></canvas>
+  <p id="unit">chance of lightning in Athens within the next hour, says the neural network</p>
+  <canvas id="chart" width="600" height="150" aria-hidden="true"></canvas>
+  <p id="key"><i class="said"></i>forecast <i class="came"></i>lightning within 15 km</p>
+  <p id="legend"><i></i>Violet: here the network expects lightning within the hour. The line is at 50%.</p>
 </header>
 <footer>
   <div id="time">
@@ -27,10 +29,11 @@
     <button id="tour" class="on">Tour</button>
     <button id="near">Athens</button>
     <button id="whole">Whole disk</button>
+    <button id="forecast" class="on">Forecast</button>
     <button id="show-code">Show the code</button>
   </nav>
   <p id="facts"></p>
-  <p id="small">A recording. Clouds and lightning: contains modified EUMETSAT Meteosat data 2026, CC BY 4.0. Heights are exaggerated. The satellite says which area lightning lit; the sparks inside are placed by chance. A forecast is being tested and is not shown. A demo, not a warning service. Coastlines: Natural Earth.</p>
+  <p id="small">A recording. Clouds and lightning: contains modified EUMETSAT Meteosat data 2026, CC BY 4.0. Heights are exaggerated. The satellite says which area lightning lit; the sparks inside are placed by chance. The network learned from another satellite, over the Americas, and has never seen this storm. A demo, not a warning service. Coastlines: Natural Earth.</p>
 </footer>
 <dialog id="code"><button id="close" aria-label="Close">×</button><pre></pre></dialog>
 <script type="module" src="app.js"></script>

@@ -3,7 +3,7 @@
   "aliases": {
     "strike": {
       "script-ref": "NextStrike.java",
-      "description": "A recorded thunderstorm over Athens as seen from space. Java on the GPU: Quarkus, TornadoVM"
+      "description": "Where will lightning strike in the next hour? A neural network and a thunderstorm over Athens. Java on the GPU: Quarkus, jitNN, TornadoVM"
     }
   },
   "templates": {}

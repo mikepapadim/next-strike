@@ -18,14 +18,15 @@ import javax.imageio.IIOImage;
 import javax.imageio.ImageIO;
 import javax.imageio.ImageWriteParam;
 
-/** Hours of clouds and lightning, recorded from {@link Meteosat}. */
+/** Hours of clouds and lightning, recorded from {@link Meteosat}, and every 15 minutes what the network needs for a forecast. */
 final class Replay {
 
     private static final int SIDE = Winds.SIDE;
-    private static final double ATHENS_NORTH = 37.98;
-    private static final double ATHENS_EAST = 23.73;
+    static final double ATHENS_NORTH = 37.98;
+    static final double ATHENS_EAST = 23.73;
+    static final int BETWEEN = 15; // minutes between two forecasts
     private static final double KM = 111.2; // for one degree to the north
-    private static final int NEAR = 100; // km
+    private static final int NEAR = 15; // km
 
     private Replay() {
     }
@@ -44,10 +45,10 @@ final class Replay {
         return ((DataBufferByte) ImageIO.read(new ByteArrayInputStream(resource(name))).getRaster().getDataBuffer()).getData();
     }
 
-    /** Fetches a recording. Not needed to run the demo. @param pictures of the clouds, ten minutes apart */
+    /** Fetches a recording. Not needed to run the demo. @param begin 10 or 40 minutes past the hour @param pictures of the clouds, ten minutes apart */
     static void record(LocalDateTime begin, int pictures, Path folder) throws Exception {
         Files.createDirectories(folder);
-        try (var pool = Executors.newFixedThreadPool(4)) {
+        try (var pool = Executors.newFixedThreadPool(8)) {
             var clouds = new ArrayList<Future<?>>();
             for (int i = 0; i < pictures; i++) {
                 var time = begin.plusMinutes(10L * i);
@@ -62,6 +63,9 @@ final class Replay {
                 var time = begin.plusMinutes(5L * i);
                 whole.add(pool.submit(() -> Meteosat.picture(Meteosat.LIGHTNING, Meteosat.WHOLE, time)));
                 greece.add(pool.submit(() -> Meteosat.picture(Meteosat.LIGHTNING, Meteosat.GREECE, time)));
+            }
+            for (int i = 0; i <= 10 * (pictures - 1) / BETWEEN; i++) { // what the network sees
+                Archive.write(Abroad.fetch(begin.plusMinutes(BETWEEN * i), pool).scene(), folder.resolve("scene-%02d".formatted(i)));
             }
             for (var cloud : clouds) {
                 cloud.get();
@@ -117,7 +121,7 @@ final class Replay {
         return count;
     }
 
-    /** @return the square kilometres that lightning lit within 100 km of Athens */
+    /** @return the square kilometres that lightning lit within 15 km of Athens */
     private static double litNearAthens(BufferedImage lightning) {
         var box = Meteosat.GREECE;
         double step = box.degrees() / SIDE;

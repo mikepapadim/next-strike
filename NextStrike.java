@@ -1,6 +1,6 @@
 ///usr/bin/env -S -u TORNADOVM_HOME jbang "$0" "$@" ; exit $?
 //JAVA 25+
-//DESCRIPTION A recorded thunderstorm over Athens as seen from space. Java on the GPU: Quarkus, TornadoVM
+//DESCRIPTION Where will lightning strike in the next hour? A neural network and a thunderstorm over Athens. Java on the GPU: Quarkus, jitNN, TornadoVM
 //DEPS io.quarkus:quarkus-bom:4.0.1@pom
 //DEPS io.quarkus:quarkus-rest-jackson
 //DEPS io.quarkus:quarkus-websockets-next
@@ -13,6 +13,7 @@
 //DEPS io.github.beehive-lab:tornado-mlx:8.3.1-jdk22plus
 //DEPS ai.beestream:jitnn-nn:0.3.0
 //DEPS io.jhdf:jhdf:0.16.0
+//SOURCES src/main/java/demo/strike/Abroad.java
 //SOURCES src/main/java/demo/strike/Archive.java
 //SOURCES src/main/java/demo/strike/Bucket.java
 //SOURCES src/main/java/demo/strike/Forecast.java
@@ -55,6 +56,19 @@
 //FILES replay/greece-16.jpg=src/main/resources/replay/greece-16.jpg
 //FILES replay/greece-17.jpg=src/main/resources/replay/greece-17.jpg
 //FILES replay/greece-18.jpg=src/main/resources/replay/greece-18.jpg
+//FILES replay/scene-00=src/main/resources/replay/scene-00
+//FILES replay/scene-01=src/main/resources/replay/scene-01
+//FILES replay/scene-02=src/main/resources/replay/scene-02
+//FILES replay/scene-03=src/main/resources/replay/scene-03
+//FILES replay/scene-04=src/main/resources/replay/scene-04
+//FILES replay/scene-05=src/main/resources/replay/scene-05
+//FILES replay/scene-06=src/main/resources/replay/scene-06
+//FILES replay/scene-07=src/main/resources/replay/scene-07
+//FILES replay/scene-08=src/main/resources/replay/scene-08
+//FILES replay/scene-09=src/main/resources/replay/scene-09
+//FILES replay/scene-10=src/main/resources/replay/scene-10
+//FILES replay/scene-11=src/main/resources/replay/scene-11
+//FILES replay/scene-12=src/main/resources/replay/scene-12
 //FILES replay/sparks.bin=src/main/resources/replay/sparks.bin
 //FILES replay/whole-00.jpg=src/main/resources/replay/whole-00.jpg
 //FILES replay/whole-01.jpg=src/main/resources/replay/whole-01.jpg
@@ -75,6 +89,7 @@
 //FILES replay/whole-16.jpg=src/main/resources/replay/whole-16.jpg
 //FILES replay/whole-17.jpg=src/main/resources/replay/whole-17.jpg
 //FILES replay/whole-18.jpg=src/main/resources/replay/whole-18.jpg
+//FILES strike.safetensors=src/main/resources/strike.safetensors
 //FILES code/Forecast.java=src/main/java/demo/strike/Forecast.java
 //FILES code/Winds.java=src/main/java/demo/strike/Winds.java
 //FILES code/Network.java=src/main/java/demo/strike/Network.java
