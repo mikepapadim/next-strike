@@ -71,10 +71,14 @@ final class Archive {
         }
     }
 
-    /** Whole weeks are kept away from the training, to test on. The days next to them are used for neither. */
-    static int week(LocalDateTime now) {
+    static final int LEARN = 0;
+    static final int TEST = 1;
+    static final int TUNE = 2;
+
+    /** One week of five is kept away from the training, to test on. Three days are for tuning. The days next to the week are not used. */
+    static int use(LocalDateTime now) {
         int day = (int) (now.toLocalDate().toEpochDay() - 20000) % 35;
-        return day < 7 ? 1 : day == 7 || day == 34 ? -1 : 0;
+        return day < 7 ? TEST : day == 7 || day == 34 ? -1 : day >= 18 && day <= 20 ? TUNE : LEARN;
     }
 
     /** Fetches scenes from random hours of the archive until stopped. The order is always the same. */
@@ -82,7 +86,7 @@ final class Archive {
         var random = new java.util.SplittableRandom(1);
         for (int i = 0; i < count; i++) {
             var now = first.atStartOfDay().plusDays(random.nextLong(last.toEpochDay() - first.toEpochDay())).plusMinutes(10L * random.nextInt(144));
-            if (week(now) < 0) {
+            if (use(now) < 0) {
                 continue;
             }
             var file = folder.resolve(now.toString().replace(':', '-') + ".scene");
@@ -95,7 +99,7 @@ final class Archive {
                 if (scene != null) {
                     write(scene, file);
                 }
-                System.out.printf("%d %s %s: %s, %.0f s%n", i, now, week(now) == 1 ? "test" : "train", scene == null ? "incomplete" : scene.seconds.length + " flashes", (System.nanoTime() - start) / 1e9);
+                System.out.printf("%d %s use %d: %s, %.0f s%n", i, now, use(now), scene == null ? "incomplete" : scene.seconds.length + " flashes", (System.nanoTime() - start) / 1e9);
             } catch (Exception e) {
                 System.out.println(i + " " + now + ": " + e);
             }
