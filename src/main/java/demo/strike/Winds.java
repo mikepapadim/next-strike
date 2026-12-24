@@ -82,6 +82,7 @@ final class Winds implements AutoCloseable {
     private final FloatArray clouds = new FloatArray(2 * SIDE * SIDE);
     private final FloatArray ways = new FloatArray(3 * BLOCKS);
     private final TornadoExecutionPlan plan;
+    private double gpuMillis = Double.MAX_VALUE;
 
     Winds() {
         var gpu = new KernelContext();
@@ -98,8 +99,15 @@ final class Winds implements AutoCloseable {
             clouds.set(i, cloud(before[i]));
             clouds.set(now.length + i, cloud(now[i]));
         }
+        long start = System.nanoTime();
         plan.execute();
+        gpuMillis = Math.min(gpuMillis, (System.nanoTime() - start) / 1e6); // with the way to the GPU and back
         return calm(ways.toHeapArray());
+    }
+
+    /** The fastest so far, for two pictures. */
+    double gpuMillis() {
+        return gpuMillis;
     }
 
     /** 0 for warm ground, 1 for a cloud at 210 K. */

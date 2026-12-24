@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Next Strike</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M19 2 6 18h8l-3 12 15-18h-9z' fill='%23ffd76a'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="earth" aria-label="The Earth with clouds and lightning"></canvas>
+<div id="athens" aria-hidden="true"><b>Athens</b></div>
+<header>
+  <h1>Next Strike</h1>
+  <p id="when">Fetching the clouds</p>
+  <p id="count"></p>
+  <p id="unit">km² of cloud lit by lightning within 100 km of Athens, in five minutes</p>
+  <canvas id="chart" width="600" height="112" aria-hidden="true"></canvas>
+</header>
+<footer>
+  <div id="time">
+    <button id="play" aria-label="Play or pause">❚❚</button>
+    <input id="track" type="range" min="0" max="7200" step="1" value="0" aria-label="Time">
+    <output id="clock"></output>
+  </div>
+  <nav>
+    <button id="tour" class="on">Tour</button>
+    <button id="near">Athens</button>
+    <button id="whole">Whole disk</button>
+    <button id="show-code">Show the code</button>
+  </nav>
+  <p id="facts"></p>
+  <p id="small">A recording. Clouds and lightning: contains modified EUMETSAT Meteosat data 2026, CC BY 4.0. Heights are exaggerated. The satellite says which area lightning lit; the sparks inside are placed by chance. The forecast is still in training and is not shown. A demo, not a warning service. Coastlines: Natural Earth.</p>
+</footer>
+<dialog id="code"><button id="close" aria-label="Close">×</button><pre></pre></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
