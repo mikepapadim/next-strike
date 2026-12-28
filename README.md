@@ -31,7 +31,7 @@ git clone https://github.com/mikepapadim/next-strike && cd next-strike
 
 Then open http://localhost:8100. Drag to turn the Earth, scroll to come closer, space to pause.
 
-You need Linux x86-64, an NVIDIA GPU and its driver, and the CUDA toolkit 12.6 or newer. JBang fetches the JDK; `./run.sh` needs JDK 25. TornadoVM comes from Maven Central; there is no SDK to install. The Metal driver for Apple silicon is included, but nobody has tried it on a Mac yet. The recording is part of the repository, so the page needs no internet.
+You need Linux x86-64, an NVIDIA GPU and its driver, and the CUDA toolkit 12.6 or newer. JBang fetches the JDK; `./run.sh` needs JDK 25. TornadoVM comes from Maven Central; there is no SDK to install. The Metal driver for Apple silicon is included. Tested on a Mac with an M4 Pro, with JBang. The recording is part of the repository, so the page needs no internet.
 
 The first `./run.sh` records a [Leyden AOT cache](https://openjdk.org/jeps/514); later runs start from it. `./run.sh --plain` starts without the cache.
 
